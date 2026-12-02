@@ -1,0 +1,17 @@
+[Unit]
+Description=Давер: мок-банк
+After=network.target
+
+[Service]
+User=daver
+WorkingDirectory=/opt/daver
+EnvironmentFile=/opt/daver/.env
+Environment=PYTHONPATH=/opt/daver
+Environment=MOCK_EXEC_DELAY=20
+Environment=DEMO_DATE=2026-11-24
+Environment=DEMO_TIME=10:30
+ExecStart=/opt/daver/.venv/bin/uvicorn bank_mock.app:app --host 127.0.0.1 --port 8001 --root-path /bank
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

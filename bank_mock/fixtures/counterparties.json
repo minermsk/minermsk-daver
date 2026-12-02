@@ -1,0 +1,122 @@
+[
+ {
+  "counterparty_id": "CP-001",
+  "name": "ООО Альфа",
+  "unp": "200000101",
+  "account": "BY02BPSB30121962750139330000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-002",
+  "name": "ООО Бета",
+  "unp": "200000102",
+  "account": "BY02BPSB30121962750118273645",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-003",
+  "name": "ООО Гамма",
+  "unp": "200000103",
+  "account": "BY98BPSB30121962750139350000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-004",
+  "name": "ООО Дельта",
+  "unp": "200000104",
+  "account": "BY49BPSB30121962750139360000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-005",
+  "name": "ООО Эпсилон",
+  "unp": "200000105",
+  "account": "BY97BPSB30121962750139370000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-006",
+  "name": "ООО Дзета",
+  "unp": "200000106",
+  "account": "BY48BPSB30121962750139380000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-007",
+  "name": "ООО АСТРА",
+  "unp": "200000107",
+  "account": "BY96BPSB30121962750139390000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-007",
+  "name": "ООО АСТРА",
+  "unp": "200000107",
+  "account": "BY47BPSB30121962750139400000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-009",
+  "name": "ООО Каппа",
+  "unp": "200000109",
+  "account": "BY95BPSB30121962750139410000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-010",
+  "name": "ООО Омикрон",
+  "unp": "200000110",
+  "account": "BY46BPSB30121962750139420000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-010",
+  "name": "ООО Омикрон",
+  "unp": "200000110",
+  "account": "BY94BPSB30121962750139430000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-012",
+  "name": "ООО Омега",
+  "unp": "200000112",
+  "account": "BY45BPSB30121962750139440000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-013",
+  "name": "ООО Ультра",
+  "unp": "200000113",
+  "account": "BY93BPSB30121962750139450000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-014",
+  "name": "ООО Фобос",
+  "unp": "200000114",
+  "account": "BY44BPSB30121962750139460000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ },
+ {
+  "counterparty_id": "CP-015",
+  "name": "ООО Деймос",
+  "unp": "200000115",
+  "account": "BY92BPSB30121962750139470000",
+  "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
+  "bic": "BPSBBY2X"
+ }
+]

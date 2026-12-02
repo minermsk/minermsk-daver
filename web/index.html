@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C2627">
+<title>Давер — помощник по счёту</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230C2627'/%3E%3Cpath d='M8 9h16v10H13l-5 4z' fill='none' stroke='%23D8C29A' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  // Тема выставляется до отрисовки, чтобы страница не мигала светлым.
+  try {
+    var t = localStorage.getItem("daver-theme");
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  } catch (e) { document.documentElement.dataset.theme = "light"; }
+</script>
+<link rel="stylesheet" href="/static/style.css?v=20">
+<link rel="stylesheet" href="/static/theme.css?v=21">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <!-- Иконки Давера: сетка 24, линия 1.8 со скруглёнными концами и мягкая заливка того же цвета.
+       Цвет берут у кнопки через currentColor. -->
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.5 10.2 12 5l6.5 5.2V19a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M3.5 11 12 4.2 20.5 11"/><path d="M5.6 9.5V18.6A1.4 1.4 0 0 0 7 20h10a1.4 1.4 0 0 0 1.4-1.4V9.5"/><path d="M10 20v-4.2a2 2 0 0 1 4 0V20"/>
+  </symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 6.5h6.6L18.5 10v9a1.5 1.5 0 0 1-1.5 1.5H9.5A1.5 1.5 0 0 1 8 19z" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M5.5 16.5V5A1.5 1.5 0 0 1 7 3.5h6"/><path d="M8 8a1.5 1.5 0 0 1 1.5-1.5h5.1l3.9 3.9V19a1.5 1.5 0 0 1-1.5 1.5H9.5A1.5 1.5 0 0 1 8 19z"/><path d="M14.4 6.6v3.9h4M11 14h4.5M11 17h3"/>
+  </symbol>
+  <symbol id="i-daver" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-5.2L7.4 20v-3.5H7a3 3 0 0 1-3-3z" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-5.2L7.4 20v-3.5H7a3 3 0 0 1-3-3z"/>
+    <path d="M12 7.3c.35 1.55 1.05 2.25 2.6 2.6-1.55.35-2.25 1.05-2.6 2.6-.35-1.55-1.05-2.25-2.6-2.6 1.55-.35 2.25-1.05 2.6-2.6z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5 19 6v5.6c0 4.2-2.9 7.6-7 8.9-4.1-1.3-7-4.7-7-8.9V6z" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M12 3.5 19 6v5.6c0 4.2-2.9 7.6-7 8.9-4.1-1.3-7-4.7-7-8.9V6z"/><path d="M9 12.2l2.1 2.1 4-4.2"/>
+  </symbol>
+  <symbol id="i-requisites" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2.6" fill="currentColor" opacity=".16" stroke="none"/>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2.6"/><circle cx="8.6" cy="11" r="1.9"/><path d="M6 15.4c.5-1.2 1.5-1.8 2.6-1.8s2.1.6 2.6 1.8M13.5 10h4M13.5 13h3"/>
+  </symbol>
+  <symbol id="i-statement" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 3.5h7.6l3.4 3.4V15h-11z" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M6.5 13V5a1.5 1.5 0 0 1 1.5-1.5h6.1l3.4 3.4V13"/><path d="M13.8 3.7v3.6h3.5M9.5 9h4M9.5 11.6h3"/>
+    <path d="M4 14.5v3.5A2.5 2.5 0 0 0 6.5 20.5h11A2.5 2.5 0 0 0 20 18v-3.5"/><path d="M12 13.2v4.3M9.9 15.5l2.1 2.1 2.1-2.1"/>
+  </symbol>
+  <symbol id="i-pay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="10.5" cy="13.5" r="7" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M17.4 12.3A7 7 0 1 1 11.7 6.6"/><path d="M10.5 13.5 20 4M14.5 4H20v5.5"/>
+  </symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4.2" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M5 11.5A7 7 0 0 1 17.6 7.4L19 9"/><path d="M19 4.5V9h-4.5"/><path d="M19 12.5a7 7 0 0 1-12.6 4.1L5 15"/><path d="M5 19.5V15h4.5"/>
+  </symbol>
+  <symbol id="i-ops" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M7.5 9.5h9l-2.4-2.4M16.5 14.5h-9l2.4 2.4"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4.2" fill="currentColor" opacity=".16" stroke="none"/>
+    <circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.35 1.35M17.15 17.15l1.35 1.35M5.5 18.5l1.35-1.35M17.15 6.85l1.35-1.35"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z" fill="currentColor" fill-opacity=".16"/>
+    <path d="M16.5 3.5v2.6M15.2 4.8h2.6"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12.5" r="7.5" fill="currentColor" opacity=".16" stroke="none"/>
+    <circle cx="12" cy="12.5" r="7.5"/><path d="M12 8.6v4.1l2.7 1.7M9.5 3.5h5"/>
+  </symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9.5h16V8a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 8z" fill="currentColor" opacity=".16" stroke="none"/>
+    <rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3.5v3.5M15.5 3.5v3.5"/><rect x="13.2" y="13.2" width="3.3" height="3.3" rx=".9" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h13.5M13 6.5 18.5 12 13 17.5"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="3.5" width="6" height="11" rx="3" fill="currentColor" opacity=".2" stroke="none"/>
+    <rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4v3.1"/>
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 6.5c-1.8-1.4-4.4-2-7.5-2v13c3.1 0 5.7.6 7.5 2 1.8-1.4 4.4-2 7.5-2v-13c-3.1 0-5.7.6-7.5 2z" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M12 6.5c-1.8-1.4-4.4-2-7.5-2v13c3.1 0 5.7.6 7.5 2 1.8-1.4 4.4-2 7.5-2v-13c-3.1 0-5.7.6-7.5 2zM12 6.5v13"/>
+  </symbol>
+  <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V16.5h0a1 1 0 0 1-1-1z"/>
+  </symbol>
+  <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="8.5" r="3.5" fill="currentColor" opacity=".16" stroke="none"/>
+    <circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6"/><path d="M15.5 5.3a3.3 3.3 0 0 1 0 6.4M17.5 14.9c1.7.6 2.9 2 3.5 4.1"/>
+  </symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="5.5" width="18" height="13" rx="2.6" fill="currentColor" opacity=".16" stroke="none"/>
+    <rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 10h18M6.5 14.5h4"/>
+  </symbol>
+  <symbol id="i-erip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 3.5h12v17l-2.5-1.6-2 1.6-1.5-1.6-1.5 1.6-2-1.6L6 20.5z" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M6 3.5h12v17l-2.5-1.6-2 1.6-1.5-1.6-1.5 1.6-2-1.6L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>
+  </symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="currentColor" opacity=".16" stroke="none"/>
+    <path d="M8 4.5v15M8 4.5 5 7.5M8 4.5l3 3M16 19.5v-15M16 19.5l-3-3M16 19.5l3-3"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <!-- знак Давера: облачко с искрой, белым по бирюзовому -->
+  <symbol id="i-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7.2a3.2 3.2 0 0 1 3.2-3.2h9.6A3.2 3.2 0 0 1 20 7.2v6.1a3.2 3.2 0 0 1-3.2 3.2h-5L7.6 20v-3.5h-.4A3.2 3.2 0 0 1 4 13.3z"/>
+    <path d="M12 6.8c.4 1.8 1.2 2.6 3 3-1.8.4-2.6 1.2-3 3-.4-1.8-1.2-2.6-3-3 1.8-.4 2.6-1.2 3-3z" fill="currentColor" stroke="none"/>
+  </symbol>
+</svg>
+
+<div class="stage">
+  <div class="phone" id="phone" data-screen="home">
+
+    <!-- Главная -->
+    <section class="screen" id="screen-home" aria-labelledby="org">
+      <div class="hero">
+        <button type="button" class="theme-btn theme-btn-hero" data-theme-toggle aria-label="Тёмная тема"><svg class="ic ic-moon" width="22" height="22" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ic ic-sun" width="22" height="22" aria-hidden="true"><use href="#i-sun"/></svg></button>
+        <svg class="hero-flow" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="fl1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <radialGradient id="glow" cx=".78" cy=".18" r=".6"><stop offset="0" stop-color="#E9FFFC" stop-opacity=".9"/><stop offset="1" stop-color="#E9FFFC" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#glow)"/>
+          <path d="M-40 250 C 160 120, 360 330, 560 190 S 820 120, 860 160" fill="none" stroke="url(#fl1)" stroke-width="46" opacity=".35"/>
+          <path d="M-40 300 C 200 200, 380 360, 600 250 S 820 210, 860 240" fill="none" stroke="url(#fl1)" stroke-width="2" opacity=".9"/>
+          <path d="M-40 90 C 120 30, 300 150, 470 80 S 760 10, 860 60" fill="none" stroke="url(#fl1)" stroke-width="1.5" opacity=".8"/>
+          <circle cx="640" cy="300" r="140" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="28"/>
+        </svg>
+        <div class="hero-in">
+          <div class="hero-top">
+            <h1 class="org" id="org">ИП Васин Александр Сергеевич</h1>
+            <span class="org-meta" id="org-meta"></span>
+          </div>
+          <div class="total">
+            <span class="total-label">Всего на счетах</span>
+            <span class="total-sum" id="total">—</span>
+          </div>
+          <div class="accounts" id="accounts" aria-live="polite"></div>
+          <div class="quick" aria-label="Быстрые действия">
+            <button type="button" class="q" id="q-req"><i aria-hidden="true"><svg class="ic" width="27" height="27" aria-hidden="true"><use href="#i-requisites"/></svg></i>Реквизиты</button>
+            <button type="button" class="q" data-go="docs"><i aria-hidden="true"><svg class="ic" width="27" height="27" aria-hidden="true"><use href="#i-statement"/></svg></i>Выписка</button>
+            <button type="button" class="q" id="q-pay"><i aria-hidden="true"><svg class="ic" width="27" height="27" aria-hidden="true"><use href="#i-pay"/></svg></i>Платёж</button>
+            <button type="button" class="q" id="q-repeat"><i aria-hidden="true"><svg class="ic" width="27" height="27" aria-hidden="true"><use href="#i-repeat"/></svg></i>Повторить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-body">
+        <div class="col-main">
+          <div id="attention" aria-live="polite"></div>
+
+          <section class="daver-card" id="daver-card" aria-labelledby="daver-h">
+            <div class="daver-head">
+              <span class="daver-mark" aria-hidden="true"><svg class="ic" width="28" height="28" aria-hidden="true"><use href="#i-mark"/></svg></span>
+              <div>
+                <h2 id="daver-h">Давер — ваш помощник</h2>
+                <p class="daver-lead">Напишите или скажите, что нужно сделать. Отвечу и на вопросы про налоги</p>
+              </div>
+            </div>
+            <div class="ask-row">
+              <button type="button" class="ask" id="ask" data-go="chat">
+                <span>Например: какой налог платит ИП?</span>
+                <i aria-hidden="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg></i>
+              </button>
+              <button type="button" class="ask-mic" id="ask-mic" aria-label="Сказать голосом"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-mic"/></svg><span>Голосом</span></button>
+            </div>
+            <div class="starters" id="starters" aria-label="Готовые запросы"></div>
+            <div class="how" id="how">
+              <span class="how-title">Деньги уходят только так</span>
+              <ol>
+                <li><b>1</b>вы проверяете черновик</li>
+                <li><b>2</b>подтверждаете</li>
+                <li><b>3</b>вводите код из SMS</li>
+              </ol>
+            </div>
+          </section>
+
+          <section class="promo" aria-labelledby="promo-h">
+            <h2 class="sec-h" id="promo-h">Давер умеет</h2>
+            <div class="promo-row" id="promo"></div>
+          </section>
+
+          <section class="card ops" aria-labelledby="ops-h">
+            <div class="sec-head">
+              <h2 class="sec-h" id="ops-h"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-ops"/></svg>Операции по счетам</h2>
+              <span class="muted sec-sub" id="ops-period">За ноябрь</span>
+            </div>
+            <div class="seg" role="tablist" aria-label="Какие операции показать" id="ops-seg">
+              <button type="button" role="tab" data-f="all" aria-selected="true">Все</button>
+              <button type="button" role="tab" data-f="in" aria-selected="false">Поступления</button>
+              <button type="button" role="tab" data-f="out" aria-selected="false">Списания</button>
+            </div>
+            <div id="ops"></div>
+            <button type="button" class="link-btn" data-go="docs">Все документы</button>
+          </section>
+        </div>
+
+        <aside class="col-side" aria-label="Сводка">
+          <section class="card up" aria-labelledby="up-h">
+            <h2 class="sec-h" id="up-h"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-clock"/></svg>Впереди</h2>
+            <div id="upcoming"><p class="muted small-p">Смотрю ваши платежи и сроки…</p></div>
+          </section>
+          <section class="card cal" aria-labelledby="cal-h">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-h" id="cal-h"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-calendar"/></svg>Платёжный календарь</h2>
+                <p class="cal-range" id="cal-range"></p>
+              </div>
+              <div class="cal-nav" id="cal-nav"></div>
+            </div>
+            <div id="cal"></div>
+          </section>
+          <section class="card month" aria-labelledby="month-h">
+            <h2 class="sec-h" id="month-h">Ноябрь в цифрах</h2>
+            <div id="month"></div>
+          </section>
+        </aside>
+      </div>
+      <p class="jury-link"><a href="#demo">Пульт для показа жюри</a></p>
+    </section>
+
+    <!-- Чат с Давером -->
+    <section class="screen" id="screen-chat" aria-labelledby="chat-h" hidden>
+      <header class="bar">
+        <button type="button" class="back" data-go="home" aria-label="Назад на главную"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <div class="bar-title">
+          <strong id="chat-h">Давер</strong>
+          <span class="status-line" id="chat-status" data-s="idle" role="status">Готов помочь</span>
+        </div>
+      </header>
+      <div class="messages" id="messages"></div>
+      <div class="composer">
+        <form id="form" class="input-row" autocomplete="off">
+          <label class="visually-hidden" for="input">Сообщение Даверу</label>
+          <input id="input" type="text" maxlength="500" placeholder="Напишите, что сделать со счётом">
+          <button type="button" class="mic" id="mic" aria-label="Сказать голосом" title="Сказать голосом"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-mic"/></svg></button>
+          <button type="submit" class="send" id="send" aria-label="Отправить"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </form>
+        <div class="rec-bar" id="rec-bar" hidden>
+          <button type="button" class="rec-cancel" id="rec-cancel">Отменить</button>
+          <div class="rec-mid" role="status" aria-live="polite">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span class="rec-text" id="rec-text">Говорите</span>
+            <span class="rec-time" id="rec-time">0:00</span>
+            <span class="rec-wave" id="rec-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <button type="button" class="rec-done" id="rec-done">Готово</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Платёж без чата: формы, как в обычном интернет-банке -->
+    <section class="screen" id="screen-pay" aria-labelledby="pay-h" hidden>
+      <header class="page-head">
+        <h1 id="pay-h">Новый платёж</h1>
+        <p class="muted">Заполните форму или попросите Давера в чате. Отправка одинаковая: вы проверяете черновик, подтверждаете и вводите код из SMS.</p>
+      </header>
+      <div class="scroll">
+        <div class="pay-body">
+          <div class="pay-kinds" id="pay-kinds" role="tablist" aria-label="Способ оплаты"></div>
+          <form class="card pay-form" id="pay-form" novalidate autocomplete="off"></form>
+          <div class="pay-result" id="pay-result" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Документы -->
+    <section class="screen" id="screen-docs" aria-labelledby="docs-h" hidden>
+      <header class="page-head">
+        <h1 id="docs-h">Документы</h1>
+        <p class="muted">Платёжные поручения в банке. Те, что подготовил Давер, отмечены.</p>
+      </header>
+      <div class="pills" id="doc-filters" role="tablist" aria-label="Показать документы">
+        <button type="button" role="tab" data-f="all" aria-selected="true">Все</button>
+        <button type="button" role="tab" data-f="draft" aria-selected="false">Черновики</button>
+        <button type="button" role="tab" data-f="sent" aria-selected="false">Отправлены</button>
+        <button type="button" role="tab" data-f="done" aria-selected="false">Исполнены</button>
+        <button type="button" role="tab" data-f="fail" aria-selected="false">Не отправлены</button>
+      </div>
+      <div class="scroll" id="docs" aria-live="polite"></div>
+    </section>
+
+    <!-- Журнал аудита -->
+    <section class="screen" id="screen-audit" aria-labelledby="audit-h" hidden>
+      <header class="page-head">
+        <h1 id="audit-h">Журнал действий</h1>
+        <p class="muted">Каждый запрос Давера к банку, ваши решения и подписи. Сверху новые.</p>
+      </header>
+      <div class="audit-tools">
+        <label class="field">
+          <span>Показать</span>
+          <select id="audit-kind"><option value="">Все события</option></select>
+        </label>
+        <a class="btn-outline" href="/api/audit/export" download="daver-audit.jsonl">Скачать журнал<small>JSONL</small></a>
+      </div>
+      <div class="scroll" id="audit"></div>
+    </section>
+
+    <!-- Ещё -->
+    <section class="screen" id="screen-more" aria-labelledby="more-h" hidden>
+      <header class="page-head">
+        <button type="button" class="back-link" data-go="home">На главную</button>
+        <h1 id="more-h">Пульт для показа жюри</h1>
+        <p class="muted">В настоящем приложении банка этих кнопок нет. Здесь можно сломать банк и посмотреть, как Давер объясняет сбой.</p>
+      </header>
+      <div class="scroll"><div class="pult-body" id="more-pult"></div></div>
+    </section>
+
+    <nav class="tabbar" id="tabbar" aria-label="Разделы">
+      <span class="tab-brand"><span class="brand-mark" aria-hidden="true"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-mark"/></svg></span><span class="brand-txt"><b id="tab-org">ИП Васин А. С.</b><small>Бизнес-счёт</small></span></span>
+      <button type="button" data-go="home" aria-current="page"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#i-home"/></svg><span>Главная</span></button>
+      <button type="button" data-go="pay" id="tab-pay"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#i-pay"/></svg><span>Платежи</span></button>
+      <button type="button" data-go="docs"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#i-docs"/></svg><span>Документы</span><span class="tab-count" id="docs-count" role="img" hidden></span></button>
+      <button type="button" data-go="chat" id="tab-chat"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#i-daver"/></svg><span>Давер</span><span class="tab-count wait" id="chat-count" role="img" hidden></span></button>
+      <button type="button" data-go="audit" id="tab-audit"><svg class="ic" width="24" height="24" aria-hidden="true"><use href="#i-journal"/></svg><span>Журнал</span></button>
+      <button type="button" class="side-note" id="side-note" hidden></button>
+      <button type="button" class="theme-btn theme-btn-nav" data-theme-toggle aria-label="Тёмная тема"><svg class="ic ic-moon" width="22" height="22" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ic ic-sun" width="22" height="22" aria-hidden="true"><use href="#i-sun"/></svg><span class="theme-btn-t">Тёмная тема</span></button>
+    </nav>
+
+    <!-- код из SMS -->
+    <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+      <span class="grip" aria-hidden="true"></span>
+      <p class="sheet-step">Шаг 3 из 3</p>
+      <h2 id="sheet-title">Введите код из SMS</h2>
+      <p class="sheet-lead" id="sheet-lead"></p>
+      <div class="sms"><span class="sms-from">SMS от банка. В демо показываем его здесь</span><div class="sms-bubble" id="sms-text"></div></div>
+      <form id="otp-form" class="otp" autocomplete="off">
+        <span class="otp-label" id="otp-label">Код из SMS</span>
+        <div class="otp-boxes" role="group" aria-labelledby="otp-label">
+          <input inputmode="numeric" maxlength="1" aria-label="Цифра 1" autocomplete="one-time-code">
+          <input inputmode="numeric" maxlength="1" aria-label="Цифра 2">
+          <input inputmode="numeric" maxlength="1" aria-label="Цифра 3">
+          <input inputmode="numeric" maxlength="1" aria-label="Цифра 4">
+        </div>
+        <span class="otp-timer" id="otp-timer"></span>
+        <p class="otp-error" id="otp-error" role="alert" hidden></p>
+        <button type="submit" class="btn-main" id="otp-submit">Подписать и отправить</button>
+      </form>
+      <div class="sheet-foot">
+        <button type="button" class="btn-text" id="otp-later">Ввести позже</button>
+        <button type="button" class="btn-text danger" id="otp-cancel">Отменить платёж</button>
+      </div>
+      <p class="sheet-note">Давер не может подписать платёж сам. Подпись ставите вы.</p>
+    </section>
+
+    <!-- подсказки: запускаются с пульта для жюри -->
+    <div class="tour" id="tour" role="dialog" aria-modal="false" aria-labelledby="tour-title" hidden>
+      <p class="tour-step" id="tour-step"></p>
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+      <div class="tour-btns">
+        <button type="button" class="btn-text" id="tour-skip">Закрыть</button>
+        <button type="button" class="btn-main" id="tour-next">Дальше</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+</div>
+<script type="module" src="/static/app.js?v=20"></script>
+</body>
+</html>
