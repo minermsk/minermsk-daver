@@ -505,3 +505,16 @@ html[data-theme="dark"] {
 .amt:focus-within .amt-cur { color: var(--ink-2); }
 .f.bad .amt { border-color: #C9534A; background: #FFF8F7; }
 [data-theme="dark"] .f.bad .amt { background: var(--red-wash); }
+
+/* iPhone и другие телефоны с вырезом: контент не заходит под Dynamic Island и полоску «домой» */
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 820px) {
+  .hero { padding-top: calc(22px + var(--sat)); }
+  .theme-btn-hero { top: calc(14px + var(--sat)); }
+  .bar { padding-top: calc(12px + var(--sat)); }
+  .page-head { padding-top: calc(20px + var(--sat)); }
+  .tabbar { bottom: calc(12px + var(--sab)); }
+  #screen-home { padding-bottom: calc(112px + var(--sab)); }
+  .scroll { padding-bottom: calc(112px + var(--sab)); }
+  .composer { padding-bottom: calc(16px + var(--sab)); }
+}
