@@ -11,7 +11,7 @@ import uuid
 
 import httpx
 
-from core import audit, config
+from core import audit, config, session
 
 STATUS_TEXT = {400: "запрос не прошёл проверку банка", 401: "банк не принял авторизацию",
                403: "нет прав на эти данные", 404: "данные не найдены", 409: "конфликт состояния документа",
@@ -44,7 +44,7 @@ class BankClient:
 
     def _headers(self, idem: str | None = None) -> tuple[dict, str]:
         rid = str(uuid.uuid4())
-        h = {"Authorization": f"Bearer demo.{self.client_id}", "X-Request-ID": rid}
+        h = {"Authorization": f"Bearer demo.{self.client_id}", "X-Request-ID": rid, **session.bank_headers()}
         if idem:
             h["X-Idempotency-Key"] = idem
         return h, rid

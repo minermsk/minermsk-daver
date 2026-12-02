@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import threading
 import time
+from contextvars import ContextVar
 from pathlib import Path
 
 FIXTURES = Path(__file__).with_name("fixtures")
@@ -93,7 +95,75 @@ class Bank:
         return time.time()
 
 
-BANK = Bank()
+class Banks:
+    """Отдельная копия банка на каждую демо-сессию (заголовок X-Demo-Session от агента).
+
+    Без заголовка — общий банк, как раньше. Сессии, которые давно молчат, вытесняются,
+    чтобы память не росла: их следующий запрос начнётся с исходных данных.
+    """
+    LIMIT = 300
+    IDLE = 12 * 3600
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.default = Bank()
+        self.by_session: dict[str, Bank] = {}
+        self.seen: dict[str, float] = {}
+
+    def get(self, sid: str) -> Bank:
+        if not sid:
+            return self.default
+        now = time.time()
+        with self.lock:
+            bank = self.by_session.get(sid)
+            if bank is None:
+                self._evict(now)
+                bank = self.by_session[sid] = Bank()
+            self.seen[sid] = now
+            return bank
+
+    def _evict(self, now: float) -> None:
+        for sid in [s for s, t in self.seen.items() if now - t > self.IDLE]:
+            self.by_session.pop(sid, None)
+            self.seen.pop(sid, None)
+        while len(self.by_session) >= self.LIMIT:
+            oldest = min(self.seen, key=self.seen.get)
+            self.by_session.pop(oldest, None)
+            self.seen.pop(oldest, None)
+
+
+SESSION_RE = re.compile(r"^[a-f0-9]{32}$")
+current_session: ContextVar[str] = ContextVar("bank_session", default="")
+BANKS = Banks()
+
+
+class _CurrentBank:
+    """BANK — банк текущей сессии. Код эндпоинтов о сессиях не знает."""
+
+    def __getattr__(self, name):
+        return getattr(BANKS.get(current_session.get()), name)
+
+
+BANK = _CurrentBank()
+
+
+class SessionMiddleware:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        sid = ""
+        if scope["type"] == "http":
+            for k, v in scope.get("headers", []):
+                if k == b"x-demo-session":
+                    raw = v.decode("latin-1").strip()
+                    sid = raw if SESSION_RE.match(raw) else ""
+                    break
+        token = current_session.set(sid)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            current_session.reset(token)
 
 
 def attrs(doc: dict) -> dict:

@@ -7,7 +7,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
-from core import config
+from core import config, session
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -73,7 +73,7 @@ CREATE INDEX IF NOT EXISTS ix_runs_client ON runs(client_id, created_at);
 
 
 def connect(path: Path | None = None) -> sqlite3.Connection:
-    p = Path(path or config.CORE_DB)
+    p = Path(path or session.db_path())
     p.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(p, timeout=10)
     conn.row_factory = sqlite3.Row
@@ -100,13 +100,15 @@ def init() -> None:
 
 
 def reset() -> None:
-    p = Path(config.CORE_DB)
+    """Сбрасывает базу текущей сессии (без сессии — общую). Чужие сессии не трогает."""
+    p = session.db_path()
     for suffix in ("", "-wal", "-shm"):
         f = Path(str(p) + suffix)
         if f.exists():
             f.unlink()
-    if config.AUDIT_FILE.exists():
-        config.AUDIT_FILE.unlink()
+    a = session.audit_path()
+    if a.exists():
+        a.unlink()
     init()
 
 

@@ -30,6 +30,7 @@ run-core:
 # Мок-банк поднимается с исходными данными организаторов, журнал агента начинается с нуля.
 run:
 	@rm -f data/daver.db data/audit.jsonl data/clock_epoch
+	@rm -rf data/sessions
 	@echo "Агент: http://127.0.0.1:8000   Мок-банк (Swagger): http://127.0.0.1:8001/docs   демо-дата: $(DEMO_DATE) $(DEMO_TIME)"
 	@trap 'kill 0' INT TERM; \
 	$(PY) -m uvicorn bank_mock.app:app --host 127.0.0.1 --port 8001 --log-level warning & \

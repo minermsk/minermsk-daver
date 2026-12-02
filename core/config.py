@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parent.parent
 BANK_URL = os.getenv("BANK_URL", "http://127.0.0.1:8001")
 CORE_DB = Path(os.getenv("CORE_DB", ROOT / "data" / "daver.db"))
 AUDIT_FILE = Path(os.getenv("AUDIT_FILE", ROOT / "data" / "audit.jsonl"))
+# Каждый браузер получает своё демо: свой банк, свои черновики и свой журнал (off — одно общее демо).
+SESSIONS = os.getenv("DAVER_SESSIONS", "on").lower() != "off"
+SESSIONS_DIR = Path(os.getenv("DAVER_SESSIONS_DIR", ROOT / "data" / "sessions"))
 WEB_DIR = ROOT / "web"
 
 # Организация в интерфейсе демо: ИП Васин из синтетических данных организаторов.

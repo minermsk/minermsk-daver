@@ -1365,7 +1365,7 @@ function pultView() {
     resetBtn.textContent = "Нажмите ещё раз: чат и документы вернутся к началу";
     setTimeout(() => { delete resetBtn.dataset.sure; resetBtn.textContent = "Сбросить демо"; }, 4000);
   };
-  const misc = g("Демо", `${mode}. Данные банка не уходят в публичные модели.`,
+  const misc = g("Демо", `${mode}. Данные банка не уходят в публичные модели. У каждого браузера своё демо: чужие черновики здесь не видны, а сброс возвращает к началу только ваше.`,
     resetBtn,
     h("button", { type: "button", class: "btn-outline", onclick: () => { go("home"); setTimeout(tourStart, 100); } }, "Показать подсказки"));
   return [faults, misc];

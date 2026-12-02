@@ -10,7 +10,8 @@ sys.path.insert(0, str(ROOT))
 _tmp = Path(tempfile.mkdtemp(prefix="daver-test-"))
 os.environ.update(CORE_DB=str(_tmp / "daver.db"), AUDIT_FILE=str(_tmp / "audit.jsonl"), DEMO_DATE="2026-11-24",
                   DEMO_TIME="10:30", DAVER_CLOCK="frozen", DAVER_CLOCK_FILE=str(_tmp / "clock_epoch"),
-                  DAVER_NLU="rules", DAVER_VOICE="off", DAVER_SCHEDULER_TICK="3600", MOCK_EXEC_DELAY="0")
+                  DAVER_NLU="rules", DAVER_VOICE="off", DAVER_SESSIONS="off",
+                  DAVER_SESSIONS_DIR=str(_tmp / "sessions"), DAVER_SCHEDULER_TICK="3600", MOCK_EXEC_DELAY="0")
 
 import httpx  # noqa: E402
 import pytest  # noqa: E402

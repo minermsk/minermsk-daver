@@ -7,3 +7,5 @@ data/*.db-*
 .pytest_cache/
 .DS_Store
 data/clock_epoch
+data/sessions/
+data/audit.jsonl

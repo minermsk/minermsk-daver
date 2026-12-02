@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from core import audit, config, domain, engine, explain, llm, nlu, payforms, store, tools, voice
+from core import audit, config, domain, engine, explain, llm, nlu, payforms, store, tools, voice, session
 from core.bank_client import BankClient, BankError
 from core.engine import Env
 from shared import clock, money
@@ -470,12 +470,23 @@ def _expire_due() -> int:
     return len(due)
 
 
+def _expire_all() -> int:
+    """Просроченные подтверждения ищутся в общей базе и в базе каждой демо-сессии."""
+    done = 0
+    for sid in ["", *session.all_ids()]:
+        token = session.current.set(sid)
+        try:
+            done += _expire_due()
+        except Exception:  # noqa: BLE001 — одна битая сессия не должна останавливать остальные
+            pass
+        finally:
+            session.current.reset(token)
+    return done
+
+
 async def _expiry_loop():
     while True:
-        try:
-            _expire_due()
-        except Exception:  # noqa: BLE001
-            pass
+        _expire_all()
         await asyncio.sleep(config.SCHEDULER_TICK)
 
 
@@ -618,7 +629,7 @@ async def audit_list(client_id: int | None = None, kind: str | None = None, limi
 
 @app.get("/api/audit/export", response_class=PlainTextResponse)
 async def audit_export():
-    path = config.AUDIT_FILE
+    path = session.audit_path()
     text = path.read_text(encoding="utf-8") if path.exists() else ""
     return PlainTextResponse(text, media_type="application/x-ndjson",
                              headers={"Content-Disposition": "attachment; filename=daver-audit.jsonl"})
@@ -688,26 +699,30 @@ async def add_fault(body: FaultIn):
     if body.target not in FAULTS:
         raise HTTPException(400, f"Неизвестная цель сбоя: {body.target}")
     method, path = FAULTS[body.target]
-    r = await _bank_http.post("/mock/faults", json={"method": method, "path": path, "status": body.status, "count": 1})
+    r = await _bank_http.post("/mock/faults", json={"method": method, "path": path, "status": body.status, "count": 1},
+                              headers=session.bank_headers())
     return r.json()
 
 
 @app.delete("/api/demo/fault")
 async def clear_faults():
-    r = await _bank_http.delete("/mock/faults")
+    r = await _bank_http.delete("/mock/faults", headers=session.bank_headers())
     return r.json()
 
 
 @app.post("/api/admin/reset")
 async def reset(token: str | None = None, x_admin_token: str | None = Header(None)):
-    if config.ADMIN_TOKEN and config.ADMIN_TOKEN not in (token, x_admin_token):
+    """В демо-сессии сбрасывается только своё демо, поэтому токен не нужен. Общее демо закрыто токеном."""
+    own = bool(session.current.get())
+    if not own and config.ADMIN_TOKEN and config.ADMIN_TOKEN not in (token, x_admin_token):
         raise HTTPException(403, "Сброс демо закрыт токеном (DAVER_ADMIN_TOKEN)")
-    r = await _bank_http.post("/mock/reset")
+    r = await _bank_http.post("/mock/reset", headers=session.bank_headers())
     if r.status_code >= 400:
         raise HTTPException(502, "Мок-банк не сбросился")
     store.reset()
-    clock.reset_base()
-    return {"status": "reset"}
+    if not own:
+        clock.reset_base()
+    return {"status": "reset", "scope": "session" if own else "all"}
 
 
 @app.middleware("http")
@@ -719,6 +734,7 @@ async def no_stale_ui(request, call_next):
     return resp
 
 
+app.add_middleware(session.SessionMiddleware)
 app.mount("/static", StaticFiles(directory=config.WEB_DIR), name="static")
 
 

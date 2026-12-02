@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from core import config, store
+from core import session, store
 from shared import clock
 
 KINDS = {
@@ -51,8 +51,9 @@ def log(kind: str, *, client_id=None, run_id=None, request_id=None, method=None,
             " VALUES (?,?,?,?,?,?,?,?,?,?)",
             (ev["ts"], client_id, run_id, kind, request_id, method, path, status_code, duration_ms, store.dumps(ev["data"])))
         ev["id"] = cur.lastrowid
-    config.AUDIT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with config.AUDIT_FILE.open("a", encoding="utf-8") as f:
+    path = session.audit_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(ev, ensure_ascii=False) + "\n")
     return ev
 

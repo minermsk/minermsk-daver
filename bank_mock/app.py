@@ -22,7 +22,7 @@ from decimal import Decimal, InvalidOperation
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from bank_mock.state import BANK, EDITABLE, LOCKED, READ_ONLY, REQUIRED, attrs, set_attr, status
+from bank_mock.state import BANK, EDITABLE, SessionMiddleware, current_session, LOCKED, READ_ONLY, REQUIRED, attrs, set_attr, status
 from shared import clock
 
 app = FastAPI(
@@ -404,8 +404,10 @@ def health():
 
 @app.post("/mock/reset", tags=["Служебное"])
 def mock_reset():
+    """С заголовком X-Demo-Session сбрасывается только банк этой сессии, часы демо не трогаются."""
     BANK.reset()
-    clock.reset_base()
+    if not current_session.get():
+        clock.reset_base()
     return {"status": "reset"}
 
 
@@ -429,3 +431,7 @@ def clear_faults():
     with BANK.lock:
         BANK.faults.clear()
     return {"status": "cleared"}
+
+
+# Сессия выставляется раньше всех остальных обработчиков: им нужен банк этой сессии.
+app.add_middleware(SessionMiddleware)
